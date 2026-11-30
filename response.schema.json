@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Roll Credits research result v1",
+  "type": "object",
+  "$defs": {"web_evidence": {"type": "array", "items": {"type": "object", "required": ["url", "quote"], "properties": {"url": {"type": "string", "format": "uri"}, "quote": {"type": "string", "minLength": 1}}}}},
+  "required": ["schema_version", "id", "url", "title", "channel", "description", "credits", "music", "frames", "footage_source", "web_search", "evidence", "evidence_key"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{11}$"},
+    "url": {"type": "string", "format": "uri"},
+    "title": {"type": "string"},
+    "channel": {"type": ["string", "null"]},
+    "description": {"type": "string"},
+    "credits": {"type": "array", "items": {"type": "object", "required": ["role", "name", "quote"], "properties": {"web_evidence": {"$ref": "#/$defs/web_evidence"}}, "additionalProperties": {"type": "string"}}},
+    "music": {"type": "array", "items": {"type": "object", "required": ["song", "artist"], "properties": {"web_evidence": {"$ref": "#/$defs/web_evidence"}}, "additionalProperties": {"type": "string"}}},
+    "web_credits": {"type": "array", "items": {"type": "object", "required": ["role", "name", "web_evidence"], "properties": {"role": {"type": "string"}, "name": {"type": "string"}, "web_evidence": {"$ref": "#/$defs/web_evidence", "minItems": 1}}}},
+    "footage_source": {"enum": ["operator_copy", "youtube", null]},
+    "vision": {"type": "object", "maxProperties": 4, "additionalProperties": {"type": "object", "required": ["model", "status"], "properties": {"model": {"type": "string"}, "status": {"enum": ["ok", "unavailable"]}, "lines": {"type": "array", "items": {"type": "string"}}, "uncertain": {"type": "boolean"}}, "if": {"properties": {"status": {"const": "ok"}}}, "then": {"required": ["lines", "uncertain"]}}},
+    "scan_note": {"type": "string"},
+    "frames": {"type": ["array", "null"], "items": {"type": "object", "required": ["label", "value", "seconds", "quote", "frame", "uncertain"], "properties": {"label": {"type": "string"}, "value": {"type": "string"}, "song": {"type": "string"}, "artist": {"type": "string"}, "seconds": {"type": "number", "minimum": 0}, "quote": {"type": "string"}, "frame": {"type": "string"}, "uncertain": {"type": "boolean"}, "web_evidence": {"$ref": "#/$defs/web_evidence"}}}},
+    "web_search": {"type": "object", "required": ["query", "status", "sources"], "properties": {"query": {"type": "string"}, "status": {"enum": ["searched", "unavailable"]}, "sources": {"type": "array", "items": {"type": "object", "required": ["title", "url", "highlights"], "properties": {"title": {"type": "string"}, "url": {"type": "string", "format": "uri"}, "highlights": {"type": "array", "items": {"type": "string"}}}}}}},
+    "evidence": {"type": "object", "additionalProperties": {"type": "object", "required": ["key", "sha256"], "properties": {"key": {"type": "string", "pattern": "^roll-credits/v1/[0-9a-f]{32}/frames/[^/]+\\.png$"}, "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}}},
+    "evidence_key": {"type": "string", "pattern": "^roll-credits/v1/[0-9a-f]{32}/result\\.json$"}
+  }
+}

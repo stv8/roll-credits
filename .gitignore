@@ -1,0 +1,8 @@
+.env*
+*.env
+.bundle/
+vendor/bundle/
+/frames/
+/result.json
+*.mp4
+*.webm

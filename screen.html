@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Roll Credits · Video Archaeologist</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#202521;font:16px/1.5 system-ui,sans-serif}main{max-width:920px;margin:auto;padding:24px clamp(16px,4vw,40px) 60px;overflow-wrap:anywhere}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid;padding-bottom:14px}small,label{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.08em}header small:last-child{background:#f8d956;padding:3px 8px}h1{font-size:clamp(38px,7vw,68px);letter-spacing:-.07em;line-height:1.05;margin:28px 0 8px}p{margin:6px 0}form,article,details#contract{padding:18px;background:#fff;border:1px solid #c4c8bc;border-radius:8px;margin-top:16px}label{display:block;margin-bottom:6px}.row{display:flex;gap:8px}input,button{font:inherit;padding:10px 12px;border:1px solid #858c81;border-radius:4px}input{flex:1;min-width:0}button{background:#242b24;color:white;cursor:pointer;font-weight:650}button:disabled{opacity:.6;cursor:wait}#status{margin:10px 0;color:#4a564b}#result{border-top:2px solid;margin-top:24px}h2{margin-bottom:0;letter-spacing:-.03em}h3{margin:0;font-size:17px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}a{color:#235745;text-underline-offset:3px}blockquote{margin:6px 0;padding-left:12px;border-left:3px solid #dcc456}pre,code{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}summary{cursor:pointer;font-weight:650}:focus-visible{outline:3px solid #2465a1;outline-offset:2px}@media(max-width:600px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
+.readings{grid-column:1/-1}.readings h4{margin:18px 0 2px;color:#566153;font-size:14px;text-transform:capitalize}.reading{border-top:1px solid #e1e3da;padding:9px 0}.reading summary{font-weight:600}.reading summary span{display:inline-block;color:#526052;font-size:14px;font-weight:400;margin-left:10px}.reading blockquote{white-space:pre-line;margin-bottom:12px}.storage{margin-top:16px}.storage code{display:block;color:#556054;margin:2px 0 10px}
+.reading img{display:block;width:100%;max-height:24rem;object-fit:contain;background:#151715;border-radius:4px;margin:10px 0 6px}
+.reading .source blockquote{white-space:pre-wrap}
+</style>
+<style>
+body{background:#f6f7f8;color:#192129}main{max-width:1140px}header{border-color:#192129}header small:last-child{background:none;color:#526173}header small:first-child:before{content:'▶';background:#224ec3;color:white;padding:4px 6px;border-radius:3px;margin-right:8px}h1{font-size:clamp(32px,4vw,46px)}form{margin-top:12px;padding:14px 18px}button{background:#224ec3}button:hover{background:#173c9c}#result{border:0}.mast{background:#1a2531;color:white;padding:22px clamp(18px,3vw,32px);border-radius:8px}.mast small{color:#c1cdde}.mast h2{font-size:clamp(23px,3.2vw,36px);line-height:1.12;margin:6px 0 10px}.mast a{color:#dae6ff}.grid{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr);align-items:start}.grid article{margin:0}.primary,.secondary{min-width:0;display:grid;gap:12px;margin-top:14px}.grid h3{font-size:19px}.reading summary{padding:4px 0}.reading summary span{float:right;font:13px/24px ui-monospace,monospace;margin:0;color:#465666}.reading summary:after{content:'';display:block;clear:both}.source{border-top:1px solid #ddd;padding-top:12px;margin-top:12px}.source small{color:#535f70;letter-spacing:0}.source a{color:#173f9b}#contract,.storage{font-size:14px}body:has(#result:not([hidden])) h1,body:has(#result:not([hidden])) .lede{display:none}@media(max-width:760px){.grid{grid-template-columns:1fr}.reading summary span{float:none;display:block;margin-left:17px}.secondary{margin-top:12px}}
+</style>
+<main>
+<header><small>ROLL CREDITS</small><small>VIDEO RESEARCH</small></header>
+<h1>Research a video</h1><p class="lede">Find credits and music in a YouTube upload. Check each reading against the original frame.</p>
+<form action="/research" method="post"><label for="url">YOUTUBE VIDEO URL</label><div class="row"><input type="url" required maxlength="2048" name="url" id="url" placeholder="Paste a YouTube link"><button>Research video</button></div></form>
+<p id="status" role="status">A run can take several minutes.</p>
+<section id="result" hidden></section>
+</main>
+<script>
+const form = document.querySelector('form'), result = document.querySelector('#result'), statusLine = document.querySelector('#status');
+function add(parent, tag, text) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  parent.append(node); return node;
+}
+function link(parent, url, text) {
+  let href;
+  try { href = new URL(url); } catch { return; }
+  if (['https:', 'http:'].includes(href.protocol)) add(parent, 'a', text).href = href;
+}
+function render(r) {
+  const mast = add(result,'div'); mast.className = 'mast';
+  const n = Object.keys(r.evidence).length, s = r.web_search.sources.length;
+  add(mast,'small',`${r.frames === null ? 'Footage not scanned' : `${n} cited frame${n === 1 ? '' : 's'}`}  ·  ${s} web source${s === 1 ? '' : 's'}`);
+  add(mast, 'h2', r.title);
+  link(mast, r.url, `Watch on YouTube · ${r.channel || 'Original upload'}`);
+  const grid = add(result, 'div'); grid.className = 'grid';
+  const primary = add(grid,'div'); primary.className = 'primary';
+  const secondary = add(grid,'div'); secondary.className = 'secondary';
+  function card(title, parent=secondary) { const box = add(parent, 'article'); add(box, 'h3', title); return box; }
+  function reading(parent, name) {
+    const detail = add(parent,'details'); detail.className = 'reading';
+    add(detail,'summary',name); return detail;
+  }
+  function webEvidence(detail, rows) {
+    const section = add(detail,'div'); section.className = 'source';
+    add(section,'strong','Web evidence');
+    const checked = rows.filter(row => Array.isArray(row.web_evidence));
+    const passages = Map.groupBy(checked.flatMap(row => row.web_evidence), hit => hit.url);
+    if (!passages.size) add(section,'p',checked.length ? 'No matching passage found.' : 'Not checked for this credit.');
+    for (const [url,hits] of passages) {
+      const source = r.web_search.sources.find(hit => hit.url === url);
+      link(add(section,'p'),url,source?.title || url);
+      for (const quote of new Set(hits.map(hit => hit.quote))) add(section,'blockquote',quote);
+    }
+  }
+  function namedCredits(parent, rows, labelFor = c => `${c.role}: ${c.name}`) {
+    for (const [label,group] of Map.groupBy(rows,labelFor)) {
+      const detail = reading(parent,label);
+      for (const quote of new Set(group.map(c => c.quote).filter(Boolean))) add(detail,'blockquote',quote);
+      webEvidence(detail,group);
+    }
+  }
+  const credits = card('Uploader description');
+  namedCredits(credits,r.credits);
+  if (!r.credits.length) add(credits,'p','No labeled credit found.');
+  const music = card('YouTube Music listing');
+  namedCredits(music,r.music,m => `${m.song} · ${m.artist}`);
+  if (!r.music.length) add(music,'p','No listing retrieved.');
+  const frames = card('On-screen evidence', r.frames?.length ? primary : secondary);
+  frames.className = 'readings';
+  const groups = new Map();
+  for (const f of r.frames || []) {
+    if (!groups.has(f.label)) groups.set(f.label,new Map());
+    const names = groups.get(f.label);
+    if (!names.has(f.value)) names.set(f.value,[]);
+    names.get(f.value).push(f);
+  }
+  const time = seconds => `${Math.floor(seconds/60)}:${String(Math.floor(seconds)%60).padStart(2,'0')}`;
+  if (groups.size) add(frames,'p',r.footage_source === 'operator_copy' ? 'Times refer to the scanned copy. Open a reading to see its frame.' : 'Open a reading to see its frame and watch that moment.');
+  for (const [role,names] of groups) {
+    add(frames,'h4',role);
+    for (const [name,rows] of names) {
+      const detail = reading(frames,name);
+      const summary = detail.querySelector('summary');
+      const count = new Set(rows.map(f => f.frame)).size;
+      add(summary,'span',`${time(rows[0].seconds)} · ${count} frame${count === 1 ? '' : 's'}${rows.some(f => f.uncertain) ? ' · Uncertain' : ''}`);
+      for (const f of rows) {
+        const seconds = Math.floor(f.seconds);
+        const file = r.evidence[f.frame];
+        if (file) {
+          const image = add(detail,'img');
+          image.alt = `Video frame for ${name} at ${time(seconds)}`;
+          image.onerror = () => image.replaceWith(document.createTextNode('Frame unavailable. '));
+          detail.addEventListener('toggle', () => {
+            if (detail.open && !image.hasAttribute('src')) image.src = '/' + file.key;
+          });
+        }
+        if (r.footage_source === 'operator_copy') add(detail,'small',`Scanned copy · ${time(seconds)}`);
+        else link(detail,`${r.url}&t=${seconds}s`,`Watch at ${time(seconds)}`);
+        add(detail,'blockquote',f.quote);
+        const vision = r.vision?.[f.frame];
+        if (vision) {
+          add(detail,'strong',`Vision · ${vision.model}`);
+          add(detail,'blockquote',vision.status !== 'ok' ? 'Vision unavailable.' :
+            [vision.lines.join('\n') || 'No readable credit.', vision.uncertain ? 'Check this reading against the frame.' : ''].filter(Boolean).join('\n'));
+        }
+        if (f === rows[0]) webEvidence(detail,rows);
+      }
+    }
+  }
+  if (!r.frames?.length) add(frames,'p',r.scan_note || (r.frames ? 'No credit found in the scanned footage.' : 'Footage not scanned.'));
+  if (r.web_credits?.length) {
+    const web = card('Credits found only in web sources',primary);
+    add(web,'p','Open a credit to read the source passage.');
+    namedCredits(web,r.web_credits);
+  }
+  const exa = card('Web sources', primary);
+  if (r.web_search.sources.length) add(exa,'p','Found by Exa. These pages are leads, not verified credits.');
+  for (const hit of r.web_search.sources) {
+    const source = add(exa,'div'); source.className = 'source';
+    add(source,'small',new URL(hit.url).hostname.replace(/^www\./,''));
+    link(add(source,'p'),hit.url,hit.title || hit.url);
+    if (hit.highlights?.length) {
+      const excerpts = add(source,'details'); add(excerpts,'summary','Read source excerpt');
+      for (const quote of hit.highlights) add(excerpts,'blockquote',quote);
+    }
+  }
+  if (!r.web_search.sources.length) add(exa,'p',r.web_search.status === 'searched' ? 'No sources returned.' : 'Search unavailable.');
+  const keys = add(result,'details'); keys.className = 'storage';
+  add(keys,'summary','Private evidence files');
+  add(keys,'p','Storage keys in Tigris. These are not public links.');
+  add(keys,'strong','Research result'); add(keys,'code',r.evidence_key);
+  const times = new Map((r.frames || []).map(f => [f.frame,f.seconds]));
+  for (const [frame,file] of Object.entries(r.evidence)) {
+    add(keys,'strong',times.has(frame) ? `Frame at ${time(times.get(frame))}` : frame);
+    add(keys,'code',file.key);
+  }
+  const raw = add(result,'details'); raw.id = 'contract'; add(raw,'summary','Raw JSON contract'); add(raw,'pre',JSON.stringify(r,null,2));
+  result.hidden = false;
+}
+form.addEventListener('submit', async event => {
+  event.preventDefault(); const button = form.querySelector('button'); if (button.disabled) return;
+  button.disabled = true; result.hidden = true; result.replaceChildren();
+  statusLine.textContent = 'Research in progress. Keep this page open.';
+  try {
+    const response = await fetch(form.action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:form.elements.url.value})});
+    const data = await response.json();
+    if (!response.ok) { statusLine.textContent = data.error; return; }
+    render(data); statusLine.textContent = 'Research complete.';
+  } catch { statusLine.textContent = 'Could not read the result. Check the operator connection.'; }
+  finally { button.disabled = false; }
+});
+</script></html>
